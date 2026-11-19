@@ -1,0 +1,30 @@
+{
+    "name": "acme/module-checkout-additional-data",
+    "description": "Adds configurable additional information to the Magento 2 checkout, persisted on quote/order, exposed via GraphQL and processed asynchronously through RabbitMQ.",
+    "type": "magento2-module",
+    "license": "OSL-3.0",
+    "require": {
+        "php": "~8.3.0||~8.4.0",
+        "magento/framework": "*",
+        "magento/module-config": "*",
+        "magento/module-quote": "*",
+        "magento/module-quote-graph-ql": "*",
+        "magento/module-sales": "*",
+        "magento/module-checkout": "*",
+        "magento/module-store": "*",
+        "magento/module-backend": "*",
+        "magento/module-ui": "*",
+        "magento/module-graph-ql": "*",
+        "magento/module-message-queue": "*",
+        "magento/framework-message-queue": "*",
+        "magento/framework-amqp": "*"
+    },
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Acme\\CheckoutAdditionalData\\": ""
+        }
+    }
+}

@@ -1,0 +1,12 @@
+{
+    "quote": {
+        "column": {
+            "acme_additional_data": true
+        }
+    },
+    "sales_order": {
+        "column": {
+            "acme_additional_data": true
+        }
+    }
+}

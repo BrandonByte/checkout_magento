@@ -1,0 +1,50 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<routes xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Webapi:etc/webapi.xsd">
+    <!-- Logged-in customer: cart resolved from the token, never from the request -->
+    <route url="/V1/carts/mine/acme-additional-data" method="GET">
+        <service class="Acme\CheckoutAdditionalData\Api\AdditionalDataManagementInterface" method="get"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+    <route url="/V1/carts/mine/acme-additional-data" method="PUT">
+        <service class="Acme\CheckoutAdditionalData\Api\AdditionalDataManagementInterface" method="save"/>
+        <resources>
+            <resource ref="self"/>
+        </resources>
+        <data>
+            <parameter name="cartId" force="true">%cart_id%</parameter>
+        </data>
+    </route>
+
+    <!-- Guest: masked cart id -->
+    <route url="/V1/guest-carts/:cartId/acme-additional-data" method="GET">
+        <service class="Acme\CheckoutAdditionalData\Api\GuestAdditionalDataManagementInterface" method="get"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+    <route url="/V1/guest-carts/:cartId/acme-additional-data" method="PUT">
+        <service class="Acme\CheckoutAdditionalData\Api\GuestAdditionalDataManagementInterface" method="save"/>
+        <resources>
+            <resource ref="anonymous"/>
+        </resources>
+    </route>
+
+    <!-- Admin/integration: any cart by id -->
+    <route url="/V1/carts/:cartId/acme-additional-data" method="GET">
+        <service class="Acme\CheckoutAdditionalData\Api\AdditionalDataManagementInterface" method="get"/>
+        <resources>
+            <resource ref="Magento_Cart::manage"/>
+        </resources>
+    </route>
+</routes>

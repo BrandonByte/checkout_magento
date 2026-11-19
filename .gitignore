@@ -1,0 +1,31 @@
+# Whitelist: only project-owned files are versioned.
+# Magento core scaffolding (dev/, lib/, setup/, pub/, app/etc/di.xml, ...) is re-created by
+# `composer install` (magento/magento2-base), so it is intentionally NOT committed.
+/*
+!/.gitignore
+!/.editorconfig
+!/.env
+!/.warden/
+!/.github/
+!/composer.json
+!/composer.lock
+!/README.md
+!/docs/
+!/phpstan.neon.dist
+!/phpcs.xml.dist
+
+!/app/
+/app/*
+!/app/code/
+!/app/design/
+!/app/i18n/
+!/app/etc/
+/app/etc/*
+!/app/etc/config.php
+
+# Never commit
+auth.json
+.DS_Store
+.idea/
+.vscode/
+node_modules/

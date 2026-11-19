@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="Acme\CheckoutAdditionalData\Api\Data\AdditionalDataInterface"
+                type="Acme\CheckoutAdditionalData\Model\Data\AdditionalData"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\Data\OptionInterface"
+                type="Acme\CheckoutAdditionalData\Model\Data\Option"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\AdditionalDataManagementInterface"
+                type="Acme\CheckoutAdditionalData\Model\AdditionalDataManagement"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\GuestAdditionalDataManagementInterface"
+                type="Acme\CheckoutAdditionalData\Model\GuestAdditionalDataManagement"/>
+
+    <type name="Magento\Sales\Api\OrderRepositoryInterface">
+        <plugin name="acme_checkout_additional_data_order_extension_attribute"
+                type="Acme\CheckoutAdditionalData\Plugin\Sales\OrderRepositoryPlugin"/>
+    </type>
+
+    <type name="Acme\CheckoutAdditionalData\Model\Config">
+        <arguments>
+            <argument name="serializer" xsi:type="object">Magento\Framework\Serialize\Serializer\Json</argument>
+        </arguments>
+    </type>
+    <type name="Acme\CheckoutAdditionalData\Setup\Patch\Data\AddDefaultAllowedValues">
+        <arguments>
+            <argument name="serializer" xsi:type="object">Magento\Framework\Serialize\Serializer\Json</argument>
+        </arguments>
+    </type>
+</config>

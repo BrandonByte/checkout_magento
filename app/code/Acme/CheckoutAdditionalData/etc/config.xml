@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <acme_checkout_additional_data>
+            <general>
+                <enabled>1</enabled>
+            </general>
+            <checkout>
+                <enabled>1</enabled>
+                <is_required>0</is_required>
+                <label>Delivery instructions</label>
+                <help_message>Let us know how you would like to receive your order.</help_message>
+            </checkout>
+        </acme_checkout_additional_data>
+    </default>
+</config>
