@@ -50,21 +50,25 @@
 - [x] Observer `sales_model_service_quote_submit_before` = validación servidor para TODOS los canales
 - [x] `etc/webapi.xml` (mine, guest, admin GET)
 
-### Fase 3 — Checkout frontend ⏳
-- [ ] `Model/Checkout/ConfigProvider` + di frontend
-- [ ] `view/frontend/layout/checkout_index_index.xml`
-- [ ] Componente JS + template KO + validación cliente
-- [ ] Guardado vía REST al cambiar (`/V1/carts/mine|guest-carts/:id/acme-additional-data`)
-- [ ] Mixin place-order: espera a que termine el guardado pendiente antes de colocar el pedido
-- [ ] Validador cliente registrado en `Magento_Checkout/js/model/payment/additional-validators`
-- [ ] i18n `en_US.csv`, `es_MX.csv`
-- [ ] Vista del pedido (admin) con ViewModel
+### Fase 3 — Checkout frontend ✅ (falta prueba visual en navegador)
+- [x] `Model/Checkout/ConfigProvider` + `etc/frontend/di.xml` (CompositeConfigProvider)
+- [x] `view/frontend/layout/checkout_index_index.xml` (región `beforeMethods` del paso de pago)
+- [x] Componente JS `js/view/additional-data` + modelo `js/model/additional-data` + template KO
+- [x] Guardado vía REST al cambiar (mine / guest-carts) con manejo de error del servidor
+- [x] Mixin `Magento_Checkout/js/action/place-order`: espera el guardado pendiente
+- [x] Validador cliente registrado en `additional-payment-validators`
+- [x] i18n `en_US.csv`, `es_MX.csv`
+- [x] Vista del pedido (admin): bloque en `order_additional_info` + `ViewModel/Order/AdditionalData`
+- [ ] **Prueba visual en navegador** (bloqueada por entorno, ver bitácora)
 
-### Fase 4 — GraphQL
-- [ ] `etc/schema.graphqls`
-- [ ] Resolvers query y mutation (delegan al servicio)
+### Fase 4 — GraphQL ✅
+- [x] `etc/schema.graphqls`: `checkoutAdditionalData(cart_id)`, `updateCheckoutAdditionalData(input)`,
+      campos `Cart.checkout_additional_data` y `CustomerOrder.checkout_additional_data`
+- [x] `Model/GraphQl/CartAdditionalDataService` (contexto vía `GetCartForUser`, mapeo de excepciones) + `Formatter`
+- [x] Resolvers delgados (`Model/Resolver/*`) sin lógica de negocio
+- [ ] Probar `CustomerOrder.checkout_additional_data` con un pedido de cliente (pendiente, Fase 7)
 
-### Fase 5 — Procesamiento asíncrono (RabbitMQ)
+### Fase 5 — Procesamiento asíncrono (RabbitMQ) ⏳ SIGUIENTE
 - [ ] Entidad Operation: interface, modelo, resource, collection, repository
 - [ ] `communication.xml`, `queue_publisher.xml`, `queue_topology.xml`, `queue_consumer.xml`
 - [ ] Publisher + observer `sales_model_service_quote_submit_success`
@@ -99,3 +103,21 @@
   navegador. Probar mientras tanto con `warden env exec php-fpm curl -H "Host: app.checkout_magento.test"
   -H "X-Forwarded-Proto: https" http://nginx/...`. Solución probable: actualizar Warden (`warden svc pull && warden svc up`)
   o compatibilidad de API de Docker. Resolver antes de la Fase 3 (prueba visual del checkout).
+- 2026-11-19: Fase 3 y 4 completas (sin commit, el usuario las revisará/probará primero).
+  * E2E REST invitado: pedidos 000000001 (sin valor), 000000002 (reception), 000000004 (call_before);
+    con `is_required=1` y sin valor el pedido se rechaza: "Delivery instructions" is a required field.
+  * Checkout renderizado (curl con sesión): jsLayout incluye componente + validador; `window.checkoutConfig`
+    incluye `acmeCheckoutAdditionalData`; mixin presente en requirejs-config.
+  * GraphQL probado: query, mutation válida/inválida, `cart.checkout_additional_data`, carrito inexistente,
+    cart_id vacío, cliente (token) y guest leyendo carrito de cliente → graphql-authorization.
+  * phpcs Magento2 en php/phtml/graphqls: 0 issues (solo warnings de longitud en XML de layout/di).
+- ⚠️ ENTORNO (hallazgos 2026-11-19):
+  1. Existía `generated/metadata` (setup:di:compile) → Magento ignoraba di.xml nuevos. Se borró `generated/*`.
+     En modo developer NO compilar; si se compila, volver a borrar `generated/metadata` tras cambiar di.xml.
+  2. Base URL quedó en `http://localhost/` y NO se puede poner `https://app.checkout_magento.test/`:
+     Magento rechaza el guion bajo en el hostname. Solución: cambiar `TRAEFIK_DOMAIN=checkout-magento.test`
+     en `.env`, `warden env up`, y `bin/magento config:set web/{unsecure,secure}/base_url https://app.checkout-magento.test/`.
+  3. Traefik sigue sin conectar con Docker (ver arriba).
+  Para pruebas por CLI se usa `curl -H "Host: localhost" http://nginx/...` dentro de php-fpm.
+- Datos de prueba creados: producto simple `acme-test-product` (id 1, stock 100), clientes `acme.test.*@example.com`
+  (password `Passw0rd!Acme`), pedidos 1–4.

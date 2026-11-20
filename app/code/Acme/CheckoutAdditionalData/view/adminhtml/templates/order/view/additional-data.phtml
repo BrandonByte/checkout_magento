@@ -1,0 +1,31 @@
+<?php
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+
+/** @var \Magento\Backend\Block\Template $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Acme\CheckoutAdditionalData\ViewModel\Order\AdditionalData $viewModel */
+$viewModel = $block->getData('view_model');
+if (!$viewModel->hasData()) {
+    return;
+}
+?>
+<section class="admin__page-section acme-checkout-additional-data">
+    <div class="admin__page-section-title">
+        <span class="title"><?= $escaper->escapeHtml(__('Checkout Additional Data')) ?></span>
+    </div>
+    <div class="admin__page-section-content">
+        <table class="admin__table-secondary">
+            <tbody>
+            <tr>
+                <th><?= $escaper->escapeHtml($viewModel->getFieldLabel()) ?></th>
+                <td>
+                    <?= $escaper->escapeHtml($viewModel->getValueLabel()) ?>
+                    <small>(<?= $escaper->escapeHtml($viewModel->getValue()) ?>)</small>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</section>

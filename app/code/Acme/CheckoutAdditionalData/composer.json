@@ -15,6 +15,7 @@
         "magento/module-backend": "*",
         "magento/module-ui": "*",
         "magento/module-graph-ql": "*",
+        "magento/module-sales-graph-ql": "*",
         "magento/module-message-queue": "*",
         "magento/framework-message-queue": "*",
         "magento/framework-amqp": "*"

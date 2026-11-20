@@ -1,0 +1,56 @@
+# Copyright © Acme. All rights reserved.
+
+type Query {
+    checkoutAdditionalData(
+        cart_id: String! @doc(description: "The masked ID of the cart.")
+    ): CheckoutAdditionalData
+        @resolver(class: "Acme\\CheckoutAdditionalData\\Model\\Resolver\\CheckoutAdditionalData")
+        @doc(description: "Return the checkout additional data of a cart together with the field configuration.")
+        @cache(cacheable: false)
+}
+
+type Mutation {
+    updateCheckoutAdditionalData(
+        input: UpdateCheckoutAdditionalDataInput! @doc(description: "The cart and the value to store.")
+    ): UpdateCheckoutAdditionalDataOutput
+        @resolver(class: "Acme\\CheckoutAdditionalData\\Model\\Resolver\\UpdateCheckoutAdditionalData")
+        @doc(description: "Validate and store the checkout additional data on a cart. An empty value clears it.")
+}
+
+input UpdateCheckoutAdditionalDataInput @doc(description: "Input of updateCheckoutAdditionalData.") {
+    cart_id: String! @doc(description: "The masked ID of the cart.")
+    value: String! @doc(description: "One of the available option codes, or an empty string to clear it.")
+}
+
+type UpdateCheckoutAdditionalDataOutput @doc(description: "Result of updateCheckoutAdditionalData.") {
+    success: Boolean! @doc(description: "Whether the value was stored.")
+    value: String @doc(description: "The stored value code (null when cleared).")
+    checkout_additional_data: CheckoutAdditionalData! @doc(description: "The updated additional data.")
+}
+
+type CheckoutAdditionalData @doc(description: "Checkout additional data and its field configuration.") {
+    value: String @doc(description: "The selected option code.")
+    value_label: String @doc(description: "The label of the selected option.")
+    is_enabled: Boolean! @doc(description: "Whether the field is enabled for the store.")
+    is_required: Boolean! @doc(description: "Whether a value is required to place the order.")
+    label: String @doc(description: "The field label configured by the merchant.")
+    help_message: String @doc(description: "The help message configured by the merchant.")
+    options: [CheckoutAdditionalDataOption!]! @doc(description: "The available options.")
+}
+
+type CheckoutAdditionalDataOption @doc(description: "An available option.") {
+    value: String! @doc(description: "The option code.")
+    label: String! @doc(description: "The option label.")
+}
+
+type Cart {
+    checkout_additional_data: CheckoutAdditionalData
+        @resolver(class: "Acme\\CheckoutAdditionalData\\Model\\Resolver\\CartCheckoutAdditionalData")
+        @doc(description: "The checkout additional data of the cart.")
+}
+
+type CustomerOrder {
+    checkout_additional_data: CheckoutAdditionalData
+        @resolver(class: "Acme\\CheckoutAdditionalData\\Model\\Resolver\\OrderCheckoutAdditionalData")
+        @doc(description: "The checkout additional data stored on the order.")
+}

@@ -1,0 +1,42 @@
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<!-- ko if: isVisible -->
+<fieldset class="fieldset acme-checkout-additional-data">
+    <div class="field"
+         data-bind="css: {'_required': isRequired, '_error': error}">
+        <label class="label" for="acme-additional-data">
+            <span data-bind="text: fieldLabel"></span>
+        </label>
+        <div class="control">
+            <select id="acme-additional-data"
+                    name="acme_additional_data"
+                    class="select"
+                    data-bind="
+                        options: options,
+                        optionsText: 'label',
+                        optionsValue: 'value',
+                        optionsCaption: $t('-- Please Select --'),
+                        value: value,
+                        attr: {
+                            'aria-required': isRequired,
+                            'aria-invalid': error() ? 'true' : 'false',
+                            'aria-describedby': 'acme-additional-data-note'
+                        }">
+            </select>
+            <!-- ko if: helpMessage -->
+            <div class="field-note" id="acme-additional-data-note">
+                <span data-bind="text: helpMessage"></span>
+            </div>
+            <!-- /ko -->
+            <!-- ko if: error -->
+            <div class="field-error mage-error" role="alert" generated="true">
+                <span data-bind="text: error"></span>
+            </div>
+            <!-- /ko -->
+        </div>
+    </div>
+</fieldset>
+<!-- /ko -->
