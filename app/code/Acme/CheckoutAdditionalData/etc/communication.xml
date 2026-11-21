@@ -1,0 +1,11 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Communication/etc/communication.xsd">
+    <topic name="acme.checkout_additional_data.order_placed"
+           request="Acme\CheckoutAdditionalData\Api\Data\OrderPlacedMessageInterface"/>
+</config>

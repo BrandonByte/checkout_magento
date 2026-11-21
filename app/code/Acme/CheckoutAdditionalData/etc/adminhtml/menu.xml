@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="Acme_CheckoutAdditionalData::operations"
+             title="Checkout Additional Data"
+             translate="title"
+             module="Acme_CheckoutAdditionalData"
+             sortOrder="100"
+             parent="Magento_Sales::sales_operation"
+             action="acme_checkout_additional_data/operation/index"
+             resource="Acme_CheckoutAdditionalData::operations"/>
+    </menu>
+</config>

@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework-message-queue:etc/consumer.xsd">
+    <consumer name="acme.checkout_additional_data.order_placed"
+              queue="acme.checkout_additional_data.order_placed"
+              connection="amqp"
+              maxMessages="100"
+              handler="Acme\CheckoutAdditionalData\Model\Queue\Consumer::process"/>
+</config>

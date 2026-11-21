@@ -8,5 +8,28 @@
         "column": {
             "acme_additional_data": true
         }
+    },
+    "acme_checkout_additional_data_operation": {
+        "column": {
+            "operation_id": true,
+            "order_id": true,
+            "increment_id": true,
+            "value": true,
+            "status": true,
+            "attempts": true,
+            "error_message": true,
+            "created_at": true,
+            "updated_at": true,
+            "processed_at": true
+        },
+        "index": {
+            "ACME_CHECKOUT_ADDITIONAL_DATA_OPERATION_STATUS": true,
+            "ACME_CHECKOUT_ADDITIONAL_DATA_OPERATION_CREATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "ACME_CHECKOUT_ADDITIONAL_DATA_OPERATION_ORDER_ID": true,
+            "ACME_CHKT_ADDITIONAL_DATA_OPERATION_ORDER_ID_SALES_ORDER_ENTT_ID": true
+        }
     }
 }

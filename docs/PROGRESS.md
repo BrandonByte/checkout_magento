@@ -6,7 +6,7 @@
 ## Contexto del entorno
 
 - Proyecto Magento **2.4.9** (PHP 8.3) en Warden: `warden env up`, `warden shell`.
-- URL: https://app.checkout_magento.test
+- URL: https://app.magentocustom.test (TRAEFIK_DOMAIN cambiado por el usuario el 2026-11-20; env Warden `magentocustom`)
 - Servicios: MariaDB 10.6, OpenSearch 2.12, Redis 7.2, RabbitMQ 3.13, Varnish 7.5.
 - Magento ya instalado (`app/etc/env.php` con AMQP configurado).
 - Módulo: `app/code/Acme/CheckoutAdditionalData` (`Acme_CheckoutAdditionalData`).
@@ -68,18 +68,25 @@
 - [x] Resolvers delgados (`Model/Resolver/*`) sin lógica de negocio
 - [ ] Probar `CustomerOrder.checkout_additional_data` con un pedido de cliente (pendiente, Fase 7)
 
-### Fase 5 — Procesamiento asíncrono (RabbitMQ) ⏳ SIGUIENTE
-- [ ] Entidad Operation: interface, modelo, resource, collection, repository
-- [ ] `communication.xml`, `queue_publisher.xml`, `queue_topology.xml`, `queue_consumer.xml`
-- [ ] Publisher + observer `sales_model_service_quote_submit_success`
-- [ ] Consumer (validación, procesamiento, logging, idempotencia)
-- [ ] Logger dedicado (`var/log/acme_checkout_additional_data.log`)
+### Fase 5 — Procesamiento asíncrono (RabbitMQ) ✅
+- [x] Entidad Operation: `Api/Data/OperationInterface`, `OperationSearchResultsInterface`, `OperationRepositoryInterface`,
+      `Model/Operation`, ResourceModel, Collection, `Model/OperationRepository`
+- [x] Tabla `acme_checkout_additional_data_operation` (order_id UNIQUE + FK a sales_order, índices status/created_at)
+- [x] `communication.xml`, `queue_publisher.xml`, `queue_topology.xml`, `queue_consumer.xml` (AMQP, exchange `magento`)
+- [x] `Model/Queue/OrderPlacedPublisher` (crea operación `pending` y publica) + observer `checkout_submit_all_after`
+      (se usa este evento y no `sales_model_service_quote_submit_success`: es el último de `placeOrder()`)
+- [x] `Model/Queue/Consumer` (valida mensaje vs pedido, idempotencia por estado `complete`, registra error)
+- [x] `Model/Queue/ProcessorInterface` + `Processor/AddOrderComment` (comentario interno en el historial del pedido)
+- [x] Logger dedicado (virtualType Monolog) → `var/log/acme_checkout_additional_data.log`
 
-### Fase 6 — Administración
-- [ ] Menú + ACL + controller index
-- [ ] UI listing (filtros, ordenamiento, paginación)
+### Fase 6 — Administración ✅ (falta prueba visual en navegador)
+- [x] Menú Sales → Operations → Checkout Additional Data, ACL `Acme_CheckoutAdditionalData::operations`
+- [x] Ruta admin + `Controller/Adminhtml/Operation/Index`
+- [x] UI listing `acme_checkout_additional_data_operation_listing`: filtros (texto, rango, select, fechas),
+      ordenamiento, paginación, bookmarks, columnas; join con `sales_order` (email, total, estado);
+      acción "View Order"; `Model/Source/OperationStatus`
 
-### Fase 7 — Tests
+### Fase 7 — Tests ⏳ SIGUIENTE
 - [ ] Unit: Validator, Config, Management, GraphQL services, Consumer
 - [ ] Integration: persistencia, Quote→Order, Repository, API, consumer
 - [ ] `phpunit.xml.dist` del módulo
@@ -121,3 +128,29 @@
   Para pruebas por CLI se usa `curl -H "Host: localhost" http://nginx/...` dentro de php-fpm.
 - Datos de prueba creados: producto simple `acme-test-product` (id 1, stock 100), clientes `acme.test.*@example.com`
   (password `Passw0rd!Acme`), pedidos 1–4.
+- 2026-11-20: Fase 5 y 6 completas (sin commit; el usuario revisará/probará).
+  * E2E cola: pedido con valor → operación `pending` + 1 mensaje en RabbitMQ → consumer → `complete`,
+    comentario "Delivery instructions: Deliver to reception / concierge (processed asynchronously)" en el pedido.
+    Pedido sin valor → no se publica.
+  * Casos borde (mensajes publicados a mano): duplicado → "already processed, skipped" (sigue 1 comentario);
+    valor que no coincide con el pedido → `failed` con error; order_id 0 → error en log.
+  * Grid: componente se construye; data provider con filtro `status=failed` + orden por fecha devuelve la fila
+    con columnas del join. Menú, ruta y ACL verificados. phpcs: 0 issues.
+  * Probar consumer: `bin/magento queue:consumers:start acme.checkout_additional_data.order_placed --max-messages=10`
+    (usar `--max-messages`, si no se queda escuchando indefinidamente).
+- ⚠️ ENTORNO (hallazgos 2026-11-20):
+  1. Al renombrar el env a `magentocustom` la BD es nueva: se perdieron los datos de prueba anteriores.
+     Se recreó el producto `acme-test-product` (id 1). Pedidos actuales: 000000001 (reception), 000000002 (sin valor).
+  2. BUG del core (magento/module-data-exporter, indexers "Feed"): cada `indexer:reindex` completo escribe
+     `{"lockedBy":"full reindex(legacy)(PID)"}` en el flag `system_config_snapshot` → todas las peticiones fallan con
+     "The configuration file has changed". Arreglo: `DELETE FROM flag WHERE flag_code='system_config_snapshot';`
+     y `bin/magento app:config:import`. (No es del módulo.)
+  3. Traefik 2.2.11 sigue sin conectar: Docker 29.9.3 exige API mínima 1.40 y Traefik 2.2 usa una más vieja.
+     Solución: actualizar Warden (trae Traefik nuevo) o en `/etc/docker/daemon.json` poner
+     `{"min-api-version": "1.24"}` y reiniciar Docker; luego `warden svc up`.
+  4. `kill` de una tarea `warden env exec` NO mata el proceso dentro del contenedor (quedó un consumer vivo).
+- 2026-11-20: ✅ TRAEFIK RESUELTO. Causa: Warden 0.15.0 usa `traefik:2.2`, incompatible con Docker 29.9.3.
+  Solución: override global `~/.warden/docker-compose.yml` con `services.traefik.image: traefik:v2.11`
+  (v2.11.63; negocia API 1.56 y mantiene la sintaxis v2 de HostRegexp que usan las labels de Warden; NO usar v3)
+  + `warden svc up`. Verificado desde el host: tienda, producto, JS del módulo, admin, RabbitMQ y dashboard → 200.
+  Ya se puede hacer la prueba visual de checkout (Fase 3) y del grid (Fase 6).

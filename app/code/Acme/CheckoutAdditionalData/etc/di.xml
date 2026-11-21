@@ -14,6 +14,46 @@
                 type="Acme\CheckoutAdditionalData\Model\AdditionalDataManagement"/>
     <preference for="Acme\CheckoutAdditionalData\Api\GuestAdditionalDataManagementInterface"
                 type="Acme\CheckoutAdditionalData\Model\GuestAdditionalDataManagement"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\Data\OperationInterface"
+                type="Acme\CheckoutAdditionalData\Model\Operation"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\Data\OperationSearchResultsInterface"
+                type="Magento\Framework\Api\SearchResults"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\OperationRepositoryInterface"
+                type="Acme\CheckoutAdditionalData\Model\OperationRepository"/>
+    <preference for="Acme\CheckoutAdditionalData\Api\Data\OrderPlacedMessageInterface"
+                type="Acme\CheckoutAdditionalData\Model\Queue\OrderPlacedMessage"/>
+    <preference for="Acme\CheckoutAdditionalData\Model\Queue\ProcessorInterface"
+                type="Acme\CheckoutAdditionalData\Model\Queue\Processor\AddOrderComment"/>
+
+    <!-- Dedicated log file: var/log/acme_checkout_additional_data.log -->
+    <virtualType name="Acme\CheckoutAdditionalData\Logger\Handler" type="Magento\Framework\Logger\Handler\Base">
+        <arguments>
+            <argument name="fileName" xsi:type="string">/var/log/acme_checkout_additional_data.log</argument>
+        </arguments>
+    </virtualType>
+    <virtualType name="Acme\CheckoutAdditionalData\Logger\Logger" type="Magento\Framework\Logger\Monolog">
+        <arguments>
+            <argument name="name" xsi:type="string">acme_checkout_additional_data</argument>
+            <argument name="handlers" xsi:type="array">
+                <item name="file" xsi:type="object">Acme\CheckoutAdditionalData\Logger\Handler</item>
+            </argument>
+        </arguments>
+    </virtualType>
+    <type name="Acme\CheckoutAdditionalData\Model\Queue\OrderPlacedPublisher">
+        <arguments>
+            <argument name="logger" xsi:type="object">Acme\CheckoutAdditionalData\Logger\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Acme\CheckoutAdditionalData\Model\Queue\Consumer">
+        <arguments>
+            <argument name="logger" xsi:type="object">Acme\CheckoutAdditionalData\Logger\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Acme\CheckoutAdditionalData\Observer\PublishOrderPlaced">
+        <arguments>
+            <argument name="logger" xsi:type="object">Acme\CheckoutAdditionalData\Logger\Logger</argument>
+        </arguments>
+    </type>
 
     <type name="Magento\Sales\Api\OrderRepositoryInterface">
         <plugin name="acme_checkout_additional_data_order_extension_attribute"
@@ -28,6 +68,22 @@
     <type name="Acme\CheckoutAdditionalData\Setup\Patch\Data\AddDefaultAllowedValues">
         <arguments>
             <argument name="serializer" xsi:type="object">Magento\Framework\Serialize\Serializer\Json</argument>
+        </arguments>
+    </type>
+
+    <!-- Admin grid data source -->
+    <type name="Magento\Framework\View\Element\UiComponent\DataProvider\CollectionFactory">
+        <arguments>
+            <argument name="collections" xsi:type="array">
+                <item name="acme_checkout_additional_data_operation_listing_data_source" xsi:type="string">Acme\CheckoutAdditionalData\Model\ResourceModel\Operation\Grid\Collection</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="Acme\CheckoutAdditionalData\Model\ResourceModel\Operation\Grid\Collection">
+        <arguments>
+            <argument name="mainTable" xsi:type="string">acme_checkout_additional_data_operation</argument>
+            <argument name="resourceModel" xsi:type="string">Acme\CheckoutAdditionalData\Model\ResourceModel\Operation</argument>
+            <argument name="identifierName" xsi:type="string">operation_id</argument>
         </arguments>
     </type>
 </config>

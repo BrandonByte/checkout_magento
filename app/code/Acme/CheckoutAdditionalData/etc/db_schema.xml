@@ -14,4 +14,36 @@
         <column xsi:type="varchar" name="acme_additional_data" nullable="true" length="64"
                 comment="Acme Checkout Additional Data"/>
     </table>
+    <table name="acme_checkout_additional_data_operation" resource="default" engine="innodb"
+           comment="Acme Checkout Additional Data asynchronous operations">
+        <column xsi:type="int" name="operation_id" unsigned="true" nullable="false" identity="true"
+                comment="Operation ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="false" comment="Order ID"/>
+        <column xsi:type="varchar" name="increment_id" nullable="true" length="50" comment="Order Increment ID"/>
+        <column xsi:type="varchar" name="value" nullable="true" length="64" comment="Additional data value"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="20" default="pending" comment="Status"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0"
+                comment="Processing attempts"/>
+        <column xsi:type="text" name="error_message" nullable="true" comment="Last error message"/>
+        <column xsi:type="timestamp" name="created_at" on_update="false" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Created At"/>
+        <column xsi:type="timestamp" name="updated_at" on_update="true" nullable="false"
+                default="CURRENT_TIMESTAMP" comment="Updated At"/>
+        <column xsi:type="timestamp" name="processed_at" on_update="false" nullable="true" comment="Processed At"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="operation_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="ACME_CHECKOUT_ADDITIONAL_DATA_OPERATION_ORDER_ID">
+            <column name="order_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="ACME_CHKT_ADDITIONAL_DATA_OPERATION_ORDER_ID_SALES_ORDER_ENTT_ID"
+                    table="acme_checkout_additional_data_operation" column="order_id"
+                    referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="ACME_CHECKOUT_ADDITIONAL_DATA_OPERATION_STATUS" indexType="btree">
+            <column name="status"/>
+        </index>
+        <index referenceId="ACME_CHECKOUT_ADDITIONAL_DATA_OPERATION_CREATED_AT" indexType="btree">
+            <column name="created_at"/>
+        </index>
+    </table>
 </schema>

@@ -10,4 +10,8 @@
         <observer name="acme_checkout_additional_data_validate"
                   instance="Acme\CheckoutAdditionalData\Observer\ValidateQuoteBeforeSubmit"/>
     </event>
+    <event name="checkout_submit_all_after">
+        <observer name="acme_checkout_additional_data_publish"
+                  instance="Acme\CheckoutAdditionalData\Observer\PublishOrderPlaced"/>
+    </event>
 </config>
