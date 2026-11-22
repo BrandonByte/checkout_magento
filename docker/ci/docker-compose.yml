@@ -39,6 +39,9 @@ services:
       DISABLE_SECURITY_PLUGIN: "true"
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+      # Ephemeral CI node: GitHub runners can exceed the 90% disk watermark, which makes OpenSearch
+      # block index creation (index_create_block_exception) and breaks product saves in tests.
+      cluster.routing.allocation.disk.threshold_enabled: "false"
     healthcheck:
       test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
       interval: 10s
