@@ -1,0 +1,14 @@
+# PHPStan for Acme_CheckoutAdditionalData.
+# Run from the Magento root:  vendor/bin/phpstan analyse -c phpstan.neon.dist
+includes:
+    # Magento's config: DataObject magic-method reflection + generated Factory/ExtensionInterface autoloading.
+    - dev/tests/static/testsuite/Magento/Test/Php/_files/phpstan/phpstan.neon
+
+parameters:
+    level: 6
+    paths:
+        - app/code/Acme/CheckoutAdditionalData
+    excludePaths:
+        - app/code/Acme/CheckoutAdditionalData/Test/Integration/etc/*
+    tmpDir: var/phpstan
+    treatPhpDocTypesAsCertain: false

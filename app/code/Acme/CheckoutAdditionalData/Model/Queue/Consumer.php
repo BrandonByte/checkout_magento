@@ -10,6 +10,7 @@ use Acme\CheckoutAdditionalData\Api\Data\OperationInterface;
 use Acme\CheckoutAdditionalData\Api\Data\OperationInterfaceFactory;
 use Acme\CheckoutAdditionalData\Api\Data\OrderPlacedMessageInterface;
 use Acme\CheckoutAdditionalData\Api\OperationRepositoryInterface;
+use Acme\CheckoutAdditionalData\Model\OrderValueReader;
 use Magento\Framework\Exception\LocalizedException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\Stdlib\DateTime\DateTime;
@@ -31,6 +32,7 @@ class Consumer
      * @param OperationInterfaceFactory $operationFactory
      * @param OrderRepositoryInterface $orderRepository
      * @param ProcessorInterface $processor
+     * @param OrderValueReader $orderValueReader
      * @param DateTime $dateTime
      * @param LoggerInterface $logger
      */
@@ -39,6 +41,7 @@ class Consumer
         private readonly OperationInterfaceFactory $operationFactory,
         private readonly OrderRepositoryInterface $orderRepository,
         private readonly ProcessorInterface $processor,
+        private readonly OrderValueReader $orderValueReader,
         private readonly DateTime $dateTime,
         private readonly LoggerInterface $logger
     ) {
@@ -127,7 +130,7 @@ class Consumer
             throw new LocalizedException(__('Order increment ID does not match the message.'));
         }
 
-        $stored = (string)$order->getExtensionAttributes()?->getAcmeAdditionalData();
+        $stored = (string)$this->orderValueReader->get($order);
         if ($stored !== $message->getValue()) {
             throw new LocalizedException(
                 __('Message value "%1" does not match the order value "%2".', $message->getValue(), $stored)

@@ -32,6 +32,12 @@ class CartCheckoutAdditionalData implements ResolverInterface
 
     /**
      * @inheritDoc
+     *
+     * @param Field $field
+     * @param \Magento\Framework\GraphQl\Query\Resolver\ContextInterface $context
+     * @param ResolveInfo $info
+     * @param array<string,mixed>|null $value
+     * @param array<string,mixed>|null $args
      */
     public function resolve(Field $field, $context, ResolveInfo $info, ?array $value = null, ?array $args = null)
     {

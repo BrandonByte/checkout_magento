@@ -96,7 +96,9 @@ class OperationRepository implements OperationRepositoryInterface
         /** @var OperationSearchResultsInterface $searchResults */
         $searchResults = $this->searchResultsFactory->create();
         $searchResults->setSearchCriteria($searchCriteria);
-        $searchResults->setItems($collection->getItems());
+        /** @var OperationInterface[] $items */
+        $items = $collection->getItems();
+        $searchResults->setItems($items);
         $searchResults->setTotalCount($collection->getSize());
 
         return $searchResults;

@@ -1,0 +1,51 @@
+name: Setup Magento
+description: PHP 8.3 + Composer (cached) + `composer install` of the Magento project.
+
+inputs:
+  composer-auth:
+    description: COMPOSER_AUTH JSON with repo.magento.com credentials.
+    required: true
+  tools:
+    description: Extra tools for shivammathur/setup-php (e.g. cs2pr).
+    required: false
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - name: Set up PHP
+      uses: shivammathur/setup-php@v2
+      with:
+        php-version: '8.3'
+        extensions: bcmath, ctype, curl, dom, gd, hash, iconv, intl, mbstring, openssl, pdo_mysql, simplexml, soap, sockets, sodium, xsl, zip
+        tools: composer:v2${{ inputs.tools != '' && format(', {0}', inputs.tools) || '' }}
+        coverage: none
+        ini-values: memory_limit=-1
+
+    - name: Check Magento credentials
+      shell: bash
+      env:
+        COMPOSER_AUTH: ${{ inputs.composer-auth }}
+      run: |
+        if ! echo "$COMPOSER_AUTH" | grep -q '"username":"[^"]\+"'; then
+          echo "::error title=Missing secrets::Set MAGENTO_PUBLIC_KEY and MAGENTO_PRIVATE_KEY repository secrets (repo.magento.com access keys)."
+          exit 1
+        fi
+
+    - name: Composer cache directory
+      id: composer-cache
+      shell: bash
+      run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+    - name: Cache Composer downloads
+      uses: actions/cache@v4
+      with:
+        path: ${{ steps.composer-cache.outputs.dir }}
+        key: composer-${{ runner.os }}-php8.3-${{ hashFiles('composer.lock') }}
+        restore-keys: composer-${{ runner.os }}-php8.3-
+
+    - name: Install Composer dependencies
+      shell: bash
+      env:
+        COMPOSER_AUTH: ${{ inputs.composer-auth }}
+      run: composer install --no-interaction --no-progress --prefer-dist

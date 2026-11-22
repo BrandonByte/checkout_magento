@@ -39,6 +39,8 @@ class ConfigProvider implements ConfigProviderInterface
 
     /**
      * @inheritDoc
+     *
+     * @return array<string, array<string, mixed>>
      */
     public function getConfig(): array
     {

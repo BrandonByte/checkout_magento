@@ -22,6 +22,8 @@ class Collection extends SearchResult
 
     /**
      * @inheritDoc
+     *
+     * @return void
      */
     protected function _initSelect()
     {
@@ -45,7 +47,5 @@ class Collection extends SearchResult
         $this->addFilterToMap('order_status', 'so.status');
         $this->addFilterToMap('customer_email', 'so.customer_email');
         $this->addFilterToMap('grand_total', 'so.grand_total');
-
-        return $this;
     }
 }

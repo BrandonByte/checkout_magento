@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ *
+ * Integration tests of Acme_CheckoutAdditionalData (Magento integration framework).
+ * Run from the Magento root:
+ *   vendor/bin/phpunit -c app/code/Acme/CheckoutAdditionalData/Test/Integration/phpunit.xml.dist
+ *
+ * Relative constants below are resolved by the framework against dev/tests/integration.
+ */
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../../../../vendor/phpunit/phpunit/phpunit.xsd"
+         colors="true"
+         columns="max"
+         beStrictAboutTestsThatDoNotTestAnything="false"
+         bootstrap="../../../../../../dev/tests/integration/framework/bootstrap.php"
+         stderr="true">
+    <testsuites>
+        <testsuite name="Acme_CheckoutAdditionalData_Integration">
+            <directory>.</directory>
+        </testsuite>
+    </testsuites>
+    <php>
+        <includePath>.</includePath>
+        <includePath>../../../../../../dev/tests/integration/testsuite</includePath>
+        <ini name="date.timezone" value="UTC"/>
+        <ini name="memory_limit" value="-1"/>
+        <const name="TESTS_INSTALL_CONFIG_FILE"
+               value="../../../app/code/Acme/CheckoutAdditionalData/Test/Integration/etc/sandbox-install-config.php"/>
+        <const name="TESTS_POST_INSTALL_SETUP_COMMAND_CONFIG_FILE" value="etc/post-install-setup-command-config.php"/>
+        <const name="TESTS_GLOBAL_CONFIG_FILE" value="etc/config-global.php"/>
+        <const name="TESTS_GLOBAL_CONFIG_DIR" value="../../../app/etc"/>
+        <!-- "disabled" reuses the installed sandbox between runs (fast); CI starts from scratch anyway -->
+        <const name="TESTS_CLEANUP" value="disabled"/>
+        <const name="TESTS_MEM_LEAK_LIMIT" value=""/>
+        <const name="TESTS_EXTRA_VERBOSE_LOG" value="1"/>
+        <const name="TESTS_MAGENTO_MODE" value="developer"/>
+        <const name="TESTS_ERROR_LOG_LISTENER_LEVEL" value="-1"/>
+        <const name="USE_OVERRIDE_CONFIG" value="enabled"/>
+    </php>
+    <extensions>
+        <bootstrap class="Magento\TestFramework\Event\Subscribers"/>
+    </extensions>
+</phpunit>

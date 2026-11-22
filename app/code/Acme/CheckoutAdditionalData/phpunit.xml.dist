@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+/**
+ * Copyright © Acme. All rights reserved.
+ *
+ * Unit tests of Acme_CheckoutAdditionalData. Run from the Magento root:
+ *   vendor/bin/phpunit -c app/code/Acme/CheckoutAdditionalData/phpunit.xml.dist
+ */
+-->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="../../../../vendor/phpunit/phpunit/phpunit.xsd"
+         colors="true"
+         columns="max"
+         failOnWarning="true"
+         failOnRisky="true"
+         cacheDirectory="../../../../var/.phpunit.cache/acme-checkout-additional-data"
+         bootstrap="../../../../dev/tests/unit/framework/bootstrap.php">
+    <testsuites>
+        <testsuite name="Acme_CheckoutAdditionalData_Unit">
+            <directory>Test/Unit</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">.</directory>
+        </include>
+        <exclude>
+            <directory>Test</directory>
+            <file>registration.php</file>
+        </exclude>
+    </source>
+    <php>
+        <ini name="date.timezone" value="UTC"/>
+        <ini name="memory_limit" value="-1"/>
+    </php>
+</phpunit>

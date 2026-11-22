@@ -8,8 +8,8 @@ namespace Acme\CheckoutAdditionalData\Controller\Adminhtml\Operation;
 
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
+use Magento\Backend\Model\View\Result\Page;
 use Magento\Framework\App\Action\HttpGetActionInterface;
-use Magento\Framework\View\Result\Page;
 use Magento\Framework\View\Result\PageFactory;
 
 /**
@@ -35,9 +35,10 @@ class Index extends Action implements HttpGetActionInterface
      */
     public function execute(): Page
     {
+        /** @var Page $page backend area page (preference of the generic result page) */
         $page = $this->resultPageFactory->create();
         $page->setActiveMenu('Acme_CheckoutAdditionalData::operations');
-        $page->getConfig()->getTitle()->prepend(__('Checkout Additional Data Operations'));
+        $page->getConfig()->getTitle()->prepend((string)__('Checkout Additional Data Operations'));
 
         return $page;
     }

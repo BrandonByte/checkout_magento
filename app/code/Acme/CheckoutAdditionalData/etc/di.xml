@@ -17,7 +17,7 @@
     <preference for="Acme\CheckoutAdditionalData\Api\Data\OperationInterface"
                 type="Acme\CheckoutAdditionalData\Model\Operation"/>
     <preference for="Acme\CheckoutAdditionalData\Api\Data\OperationSearchResultsInterface"
-                type="Magento\Framework\Api\SearchResults"/>
+                type="Acme\CheckoutAdditionalData\Model\OperationSearchResults"/>
     <preference for="Acme\CheckoutAdditionalData\Api\OperationRepositoryInterface"
                 type="Acme\CheckoutAdditionalData\Model\OperationRepository"/>
     <preference for="Acme\CheckoutAdditionalData\Api\Data\OrderPlacedMessageInterface"

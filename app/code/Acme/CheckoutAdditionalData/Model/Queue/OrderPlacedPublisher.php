@@ -6,13 +6,13 @@ declare(strict_types=1);
 
 namespace Acme\CheckoutAdditionalData\Model\Queue;
 
-use Acme\CheckoutAdditionalData\Api\Data\AdditionalDataInterface;
 use Acme\CheckoutAdditionalData\Api\Data\OperationInterface;
 use Acme\CheckoutAdditionalData\Api\Data\OperationInterfaceFactory;
 use Acme\CheckoutAdditionalData\Api\Data\OrderPlacedMessageInterface;
 use Acme\CheckoutAdditionalData\Api\Data\OrderPlacedMessageInterfaceFactory;
 use Acme\CheckoutAdditionalData\Api\OperationRepositoryInterface;
 use Acme\CheckoutAdditionalData\Model\Config;
+use Acme\CheckoutAdditionalData\Model\OrderValueReader;
 use Magento\Framework\Exception\AlreadyExistsException;
 use Magento\Framework\Exception\NoSuchEntityException;
 use Magento\Framework\MessageQueue\PublisherInterface;
@@ -35,6 +35,7 @@ class OrderPlacedPublisher
      * @param OperationRepositoryInterface $operationRepository
      * @param OperationInterfaceFactory $operationFactory
      * @param OrderPlacedMessageInterfaceFactory $messageFactory
+     * @param OrderValueReader $orderValueReader
      * @param LoggerInterface $logger
      */
     public function __construct(
@@ -43,6 +44,7 @@ class OrderPlacedPublisher
         private readonly OperationRepositoryInterface $operationRepository,
         private readonly OperationInterfaceFactory $operationFactory,
         private readonly OrderPlacedMessageInterfaceFactory $messageFactory,
+        private readonly OrderValueReader $orderValueReader,
         private readonly LoggerInterface $logger
     ) {
     }
@@ -56,7 +58,7 @@ class OrderPlacedPublisher
     public function publish(OrderInterface $order): bool
     {
         $orderId = (int)$order->getEntityId();
-        $value = $this->getOrderValue($order);
+        $value = $this->orderValueReader->get($order);
         if ($orderId <= 0 || $value === null || !$this->config->isEnabled($order->getStoreId())) {
             return false;
         }
@@ -106,22 +108,6 @@ class OrderPlacedPublisher
         ]);
 
         return true;
-    }
-
-    /**
-     * Read the additional data value of an order.
-     *
-     * @param OrderInterface $order
-     * @return string|null
-     */
-    private function getOrderValue(OrderInterface $order): ?string
-    {
-        $value = $order->getExtensionAttributes()?->getAcmeAdditionalData();
-        if ($value === null && $order instanceof \Magento\Framework\DataObject) {
-            $value = $order->getData(AdditionalDataInterface::ATTRIBUTE_CODE);
-        }
-
-        return $value === null || $value === '' ? null : (string)$value;
     }
 
     /**

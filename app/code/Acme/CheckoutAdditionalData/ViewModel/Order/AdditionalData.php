@@ -8,6 +8,7 @@ namespace Acme\CheckoutAdditionalData\ViewModel\Order;
 
 use Acme\CheckoutAdditionalData\Api\Data\AdditionalDataInterface;
 use Acme\CheckoutAdditionalData\Model\AdditionalDataBuilder;
+use Acme\CheckoutAdditionalData\Model\OrderValueReader;
 use Magento\Framework\App\RequestInterface;
 use Magento\Framework\Exception\InputException;
 use Magento\Framework\Exception\NoSuchEntityException;
@@ -34,11 +35,13 @@ class AdditionalData implements ArgumentInterface
      * @param RequestInterface $request
      * @param OrderRepositoryInterface $orderRepository
      * @param AdditionalDataBuilder $builder
+     * @param OrderValueReader $orderValueReader
      */
     public function __construct(
         private readonly RequestInterface $request,
         private readonly OrderRepositoryInterface $orderRepository,
-        private readonly AdditionalDataBuilder $builder
+        private readonly AdditionalDataBuilder $builder,
+        private readonly OrderValueReader $orderValueReader
     ) {
     }
 
@@ -105,7 +108,7 @@ class AdditionalData implements ArgumentInterface
             return null;
         }
 
-        $value = $order->getExtensionAttributes()?->getAcmeAdditionalData();
+        $value = $this->orderValueReader->get($order);
 
         return $this->data = $this->builder->build($value, $this->getStoreId($order));
     }

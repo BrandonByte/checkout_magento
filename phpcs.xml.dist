@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+  Magento coding standard for Acme_CheckoutAdditionalData.
+  Run from the Magento root:  vendor/bin/phpcs
+-->
+<ruleset name="Acme_CheckoutAdditionalData">
+    <description>Magento2 coding standard applied to the Acme module.</description>
+    <rule ref="Magento2"/>
+
+    <!-- Layout / UI component / DI XML needs deep nesting and fully-qualified class names. -->
+    <rule ref="Generic.Files.LineLength">
+        <exclude-pattern>*.xml</exclude-pattern>
+    </rule>
+
+    <!-- Core GraphQL schemas use snake_case arguments (cart(cart_id: ...)); the module follows the core API. -->
+    <rule ref="Magento2.GraphQL.ValidArgumentName">
+        <severity>0</severity>
+    </rule>
+
+    <file>app/code/Acme</file>
+    <arg name="extensions" value="php,phtml,graphqls,xml"/>
+    <arg name="colors"/>
+    <arg value="sp"/>
+</ruleset>

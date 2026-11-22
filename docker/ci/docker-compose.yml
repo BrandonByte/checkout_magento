@@ -1,0 +1,64 @@
+# CI stack mirroring the Warden environment (.env): MariaDB 10.6, OpenSearch 2.12, RabbitMQ 3.13, Redis 7.2, PHP 8.3.
+# Service names match the defaults of Test/Integration/etc/sandbox-install-config.php.
+name: acme-ci
+
+services:
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/var/www/html
+    environment:
+      COMPOSER_AUTH: ${COMPOSER_AUTH:-}
+    depends_on:
+      db: { condition: service_healthy }
+      opensearch: { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    command: ["php-fpm"]
+
+  db:
+    image: mariadb:10.6
+    environment:
+      MARIADB_ROOT_PASSWORD: magento
+      MARIADB_DATABASE: magento_integration_tests
+      MARIADB_USER: magento
+      MARIADB_PASSWORD: magento
+    command: ["--max_allowed_packet=256M", "--innodb-buffer-pool-size=512M"]
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  opensearch:
+    image: opensearchproject/opensearch:2.12.0
+    environment:
+      discovery.type: single-node
+      DISABLE_SECURITY_PLUGIN: "true"
+      DISABLE_INSTALL_DEMO_CONFIG: "true"
+      OPENSEARCH_JAVA_OPTS: "-Xms512m -Xmx512m"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs http://localhost:9200/_cluster/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    environment:
+      RABBITMQ_DEFAULT_VHOST: magento_integration_tests
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+
+  redis:
+    image: redis:7.2
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 30

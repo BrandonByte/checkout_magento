@@ -16,6 +16,8 @@ class OperationStatus implements OptionSourceInterface
 {
     /**
      * @inheritDoc
+     *
+     * @return array<int, array{value: string, label: \Magento\Framework\Phrase}>
      */
     public function toOptionArray(): array
     {

@@ -1,0 +1,161 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  MODULE_DIR: app/code/Acme/CheckoutAdditionalData
+  # repo.magento.com credentials (Settings > Secrets and variables > Actions).
+  COMPOSER_AUTH: >-
+    {"http-basic":{"repo.magento.com":{"username":"${{ secrets.MAGENTO_PUBLIC_KEY }}","password":"${{ secrets.MAGENTO_PRIVATE_KEY }}"}}}
+
+jobs:
+  composer:
+    name: Install Composer dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Magento
+        uses: ./.github/actions/setup-magento
+        with:
+          composer-auth: ${{ env.COMPOSER_AUTH }}
+      - name: Validate composer.json files
+        run: |
+          composer validate --no-check-publish --no-interaction
+          composer validate --no-check-publish --no-check-lock --no-interaction "$MODULE_DIR/composer.json"
+
+  syntax:
+    name: PHP syntax validation
+    needs: composer
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+      - name: php -l on every module file
+        run: |
+          status=0
+          while IFS= read -r -d '' file; do
+            php -l "$file" > /dev/null || { echo "::error file=$file::PHP syntax error"; status=1; }
+          done < <(find "$MODULE_DIR" -type f \( -name '*.php' -o -name '*.phtml' \) -print0)
+          exit $status
+
+  unit-tests:
+    name: PHPUnit (unit)
+    needs: syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Magento
+        uses: ./.github/actions/setup-magento
+        with:
+          composer-auth: ${{ env.COMPOSER_AUTH }}
+      - name: Run unit tests
+        run: vendor/bin/phpunit -c "$MODULE_DIR/phpunit.xml.dist" --testdox --log-junit var/junit-unit.xml
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-unit
+          path: var/junit-unit.xml
+          if-no-files-found: ignore
+
+  phpstan:
+    name: PHPStan (static analysis)
+    needs: syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Magento
+        uses: ./.github/actions/setup-magento
+        with:
+          composer-auth: ${{ env.COMPOSER_AUTH }}
+      - name: Run PHPStan
+        run: vendor/bin/phpstan analyse -c phpstan.neon.dist --no-progress --memory-limit=2G --error-format=github
+
+  coding-standard:
+    name: Magento coding standard
+    needs: syntax
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Magento
+        uses: ./.github/actions/setup-magento
+        with:
+          composer-auth: ${{ env.COMPOSER_AUTH }}
+          tools: cs2pr
+      - name: Run PHP_CodeSniffer (Magento2)
+        run: vendor/bin/phpcs -q --report=checkstyle | cs2pr --graceful-warnings=false
+
+  docker:
+    name: Build Docker environment & integration tests
+    needs: [unit-tests, phpstan, coding-standard]
+    runs-on: ubuntu-latest
+    env:
+      COMPOSE_FILE: docker/ci/docker-compose.yml
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Install Magento
+        uses: ./.github/actions/setup-magento
+        with:
+          composer-auth: ${{ env.COMPOSER_AUTH }}
+      - name: Build Docker environment
+        run: docker compose build --pull
+      - name: Start services (MariaDB, OpenSearch, RabbitMQ, Redis, PHP)
+        run: docker compose up -d --wait --wait-timeout 300
+      - name: Run integration tests
+        run: >-
+          docker compose exec -T -u root php
+          vendor/bin/phpunit -c "$MODULE_DIR/Test/Integration/phpunit.xml.dist"
+          --testdox --log-junit var/junit-integration.xml
+      - name: Service logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=200
+      - name: Upload JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: junit-integration
+          path: var/junit-integration.xml
+          if-no-files-found: ignore
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
+
+  result:
+    name: CI Result
+    if: always()
+    needs: [composer, syntax, unit-tests, phpstan, coding-standard, docker]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Summarize
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          {
+            echo "## CI result"
+            echo "| Job | Result |"
+            echo "|-----|--------|"
+            echo "$RESULTS" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
+          } >> "$GITHUB_STEP_SUMMARY"
+          if echo "$RESULTS" | jq -e 'to_entries | any(.value.result != "success")' > /dev/null; then
+            echo "::error::One or more required checks failed."
+            exit 1
+          fi
