@@ -1,0 +1,30 @@
+<?php
+/**
+ * PHPStan stubs for extension attribute interfaces that Magento generates at runtime (generated/code).
+ *
+ * In CI there is no generated code: Magento's PHPStan autoloader creates these interfaces empty, without the
+ * methods declared in extension_attributes.xml. These @method tags describe the methods this module relies on.
+ */
+
+namespace Magento\Sales\Api\Data;
+
+/**
+ * Declared by Acme_CheckoutAdditionalData (etc/extension_attributes.xml).
+ *
+ * @method string|null getAcmeAdditionalData()
+ * @method $this setAcmeAdditionalData(?string $acmeAdditionalData)
+ */
+interface OrderExtensionInterface
+{
+}
+
+namespace Magento\GraphQl\Model\Query;
+
+/**
+ * Declared by Magento_StoreGraphQl (etc/extension_attributes.xml).
+ *
+ * @method \Magento\Store\Api\Data\StoreInterface getStore()
+ */
+interface ContextExtensionInterface
+{
+}

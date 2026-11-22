@@ -12,3 +12,6 @@ parameters:
         - app/code/Acme/CheckoutAdditionalData/Test/Integration/etc/*
     tmpDir: var/phpstan
     treatPhpDocTypesAsCertain: false
+    # Generated extension attribute interfaces do not exist in CI (no generated/code).
+    stubFiles:
+        - .phpstan/stubs/ExtensionAttributes.stub

@@ -12,6 +12,7 @@
 !/README.md
 !/docs/
 !/phpstan.neon.dist
+!/.phpstan/
 !/phpcs.xml.dist
 !/docker/
 
