@@ -157,7 +157,7 @@ flowchart TD
 | RabbitMQ | 3.13 |
 | Redis | 7.2 |
 | Composer | 2 |
-| Docker | Warden 0.15 for development (see the Traefik note) |
+| Docker |
 
 ## Installation
 
@@ -173,11 +173,6 @@ bin/magento module:enable Acme_CheckoutAdditionalData
 bin/magento setup:upgrade
 bin/magento cache:flush
 ```
-
-> **Docker ≥ 29 + Warden 0.15**: the Traefik shipped with Warden (2.2) cannot connect to Docker 29, so every site
-> returns 404. Fix: create `~/.warden/docker-compose.yml` with
-> `services: { traefik: { image: traefik:v2.11 } }` and run `warden svc up`. Do not use Traefik v3: it changes the
-> rule syntax that Warden's labels rely on.
 
 ### Existing project
 
@@ -453,9 +448,6 @@ Summary; the details (context, alternatives and consequences) are in [`docs/adr/
 - The value is **not shown in emails** nor on the customer's order view in the storefront (admin/API only).
 - The label shown in admin/API is resolved with the **current** configuration (the code is stored, not the label).
 - Pull requests from **forks** do not receive the repo.magento.com secrets, so CI cannot install dependencies.
-- Development environment: Warden 0.15 needs the Traefik override with Docker 29 (see Installation). On 2.4.9 the
-  "Feed" indexers of `module-data-exporter` can corrupt the `system_config_snapshot` flag after a full
-  `indexer:reindex` (`DELETE FROM flag WHERE flag_code='system_config_snapshot'` + `app:config:import`).
 
 ## Future improvements
 
